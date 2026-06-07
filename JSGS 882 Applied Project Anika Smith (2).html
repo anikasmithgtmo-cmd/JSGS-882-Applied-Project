@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Succession Readiness Diagnostic — Walkthrough</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1A2E5A;--teal:#0B6E6E;--tm:#0D9488;--tlt:#CCECE9;
+  --gold:#C9900C;--slt:#94A3B8;--char:#1E293B;
+  --red:#B91C1C;--rlt:#FEE2E2;--amber:#92400E;--green:#065F46;--border:#E2E8F0;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:#0A1628;font-family:'DM Sans',sans-serif}
+#stage{width:100vw;height:100vh;position:relative}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .6s ease}
+.slide.active{opacity:1;pointer-events:all}
+
+#progress-bar{position:fixed;top:0;left:0;right:0;height:3px;background:rgba(255,255,255,.08);z-index:200}
+#progress-fill{height:100%;background:var(--tm);transition:width .5s ease}
+#counter{position:fixed;bottom:72px;right:28px;font-size:11px;color:rgba(255,255,255,.25);font-weight:500;letter-spacing:.06em;z-index:200}
+
+#controls{position:fixed;bottom:0;left:0;right:0;height:62px;background:rgba(10,22,40,.97);border-top:1px solid rgba(255,255,255,.06);display:flex;align-items:center;padding:0 20px;gap:10px;z-index:300;backdrop-filter:blur(12px)}
+.ctrl-btn{padding:8px 18px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .15s;display:flex;align-items:center;gap:6px;white-space:nowrap}
+#play-btn{background:var(--tm);color:#fff}
+#play-btn:hover{background:#0B8279}
+#prev-btn,#next-btn{background:rgba(255,255,255,.06);color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.1)}
+#prev-btn:hover,#next-btn:hover{background:rgba(255,255,255,.12);color:#fff}
+#prev-btn:disabled,#next-btn:disabled{opacity:.3;cursor:default}
+.ctrl-sep{width:1px;height:28px;background:rgba(255,255,255,.08);flex-shrink:0}
+#status-txt{font-size:11px;color:rgba(255,255,255,.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+
+/* Voice controls */
+.voice-ctrl{display:flex;align-items:center;gap:6px;margin-left:auto}
+.voice-ctrl label{font-size:11px;color:rgba(255,255,255,.35);white-space:nowrap}
+.voice-ctrl select, .voice-ctrl input[type=range]{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.7);border-radius:6px;padding:4px 8px;font-family:'DM Sans',sans-serif;font-size:11px;outline:none}
+.voice-ctrl select{max-width:160px}
+.rate-val{font-size:11px;color:var(--tm);min-width:24px;font-weight:600}
+
+/* Waveform */
+#waveform{display:flex;align-items:center;gap:2px;height:22px;flex-shrink:0}
+.wb{width:3px;border-radius:2px;background:var(--tm);opacity:.6;animation:wave 1s ease-in-out infinite}
+.wb:nth-child(1){height:4px;animation-delay:0s}
+.wb:nth-child(2){height:10px;animation-delay:.12s}
+.wb:nth-child(3){height:18px;animation-delay:.22s}
+.wb:nth-child(4){height:22px;animation-delay:.32s}
+.wb:nth-child(5){height:18px;animation-delay:.42s}
+.wb:nth-child(6){height:10px;animation-delay:.52s}
+.wb:nth-child(7){height:4px;animation-delay:.62s}
+@keyframes wave{0%,100%{transform:scaleY(.35);opacity:.3}50%{transform:scaleY(1);opacity:.7}}
+#waveform.paused .wb{animation-play-state:paused;transform:scaleY(.3);opacity:.2}
+
+/* Slides */
+.slide-inner{flex:1;display:flex;flex-direction:column;justify-content:center;padding:52px 76px;position:relative;overflow:hidden}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--tm);margin-bottom:14px}
+.s-title{font-family:'DM Serif Display',serif;font-size:48px;line-height:1.08;color:#fff;margin-bottom:16px}
+.s-sub{font-size:16px;color:var(--slt);line-height:1.65;max-width:580px}
+.accent{width:5px;position:absolute;left:0;top:0;bottom:0}
+.accent.teal{background:var(--tm)}.accent.gold{background:var(--gold)}
+
+.s1-kicker{font-size:12px;color:var(--tm);font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+.s1-title{font-family:'DM Serif Display',serif;font-size:56px;line-height:1.06;color:#fff;margin-bottom:20px}
+.s1-divider{width:52px;height:3px;background:var(--gold);margin-bottom:20px}
+.s1-sub{font-size:17px;color:#64748B;line-height:1.6}
+.s1-tag{display:inline-flex;align-items:center;gap:6px;margin-top:26px;padding:8px 16px;background:rgba(13,148,136,.12);border:1px solid rgba(13,148,136,.25);border-radius:8px;font-size:12px;color:var(--tlt)}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.mock{background:#F4F6F8;border-radius:10px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.mock-bar{background:var(--navy);padding:10px 16px;font-size:12px;color:#fff;font-weight:500}
+.mock-body{padding:14px}
+.mock-lbl{font-size:10px;font-weight:600;color:#64748B;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.mock-input{background:#fff;border:1px solid #E2E8F0;border-radius:6px;padding:7px 10px;font-size:12px;color:#1E293B;margin-bottom:10px;display:block}
+.mock-input.focus{border-color:var(--tm);box-shadow:0 0 0 2px rgba(13,148,136,.15)}
+.mock-row{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;gap:4px;margin-bottom:3px}
+.mock-cell{background:#fff;border:1px solid #E2E8F0;border-radius:5px;padding:5px 7px;font-size:10px;color:#475569}
+.mock-cell.hd{background:#F8FAFC;font-weight:700;color:#94A3B8;font-size:9px;text-transform:uppercase}
+.mock-cell.red{color:#B91C1C;font-weight:600}.mock-cell.amber{color:#92400E;font-weight:600}.mock-cell.green{color:#065F46;font-weight:600}
+.mock-btn{background:var(--navy);color:#fff;border-radius:7px;padding:8px 16px;font-size:11px;font-weight:600;display:inline-block;margin-top:8px}
+.mock-btn.teal{background:var(--tm)}
+
+.result-scores{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:10px}
+.r-sc{background:#fff;border-radius:7px;padding:10px;text-align:center;border:1px solid #E2E8F0}
+.r-num{font-family:'DM Serif Display',serif;font-size:24px;line-height:1;margin-bottom:2px}
+.r-lbl{font-size:9px;color:#94A3B8;text-transform:uppercase;letter-spacing:.04em}
+.r-red{color:#B91C1C}
+.r-role{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid #F1F5F9;font-size:11px;color:#475569}
+.r-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.dot-red{background:#B91C1C}.dot-amber{background:#D97706}.dot-green{background:#059669}
+.r-badge{font-size:9px;font-weight:600;padding:2px 6px;border-radius:4px}
+.rb-h{background:#FEE2E2;color:#B91C1C}.rb-m{background:#FEF3C7;color:#92400E}
+
+.match-card{background:#fff;border:1px solid #E2E8F0;border-radius:7px;margin-bottom:7px;overflow:hidden}
+.match-hdr{padding:9px 12px;border-bottom:1px solid #E2E8F0;display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;color:#1E293B}
+.match-body{padding:9px 12px}
+.match-row{display:grid;grid-template-columns:2fr 1fr;gap:7px;align-items:center;padding:5px 0;border-bottom:1px solid #F1F5F9;font-size:10px;color:#475569}
+.bar-wrap{height:4px;background:#E2E8F0;border-radius:3px;margin-top:3px}
+.bar-fill{height:100%;border-radius:3px}
+
+.kc-sec{background:#fff;border:1px solid #E2E8F0;border-radius:7px;margin-bottom:5px;overflow:hidden}
+.kc-hdr{padding:9px 12px;background:#F8FAFC;border-bottom:1px solid #E2E8F0;display:flex;align-items:center;gap:7px;font-size:10px;font-weight:600;color:#1E293B}
+.kc-field{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:5px;padding:7px 9px;font-size:9px;color:#64748B;margin:8px 12px;line-height:1.5}
+.kc-field.focus{border-color:var(--tm)}
+
+.fu-entry{background:#fff;border:1px solid #E2E8F0;border-radius:7px;padding:10px 14px;margin-bottom:7px}
+.fu-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.fu-date{font-size:10px;color:#94A3B8}
+.fu-badge{font-size:9px;font-weight:600;padding:2px 7px;border-radius:4px}
+.fu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.fu-cell{background:#F8FAFC;border-radius:5px;padding:7px;text-align:center}
+.fu-num{font-size:16px;font-weight:700;font-family:'DM Serif Display',serif}
+.fu-lbl{font-size:8px;color:#94A3B8;text-transform:uppercase;letter-spacing:.04em;margin-top:1px}
+.fu-arrow{font-size:9px;margin-top:2px;color:#065F46}
+
+.kp-list{margin-top:24px;display:flex;flex-direction:column;gap:13px}
+.kp{display:flex;gap:13px;align-items:flex-start}
+.kp-dot{width:6px;height:6px;border-radius:50%;background:var(--tm);margin-top:8px;flex-shrink:0}
+.kp-text{font-size:15px;color:#CBD5E1;line-height:1.65}
+
+.step-list{margin-top:18px;display:flex;flex-direction:column}
+.step-item{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.step-item:last-child{border-bottom:none}
+.step-num{width:30px;height:30px;border-radius:50%;background:rgba(13,148,136,.2);border:1.5px solid var(--tm);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--tm);flex-shrink:0}
+.step-ttl{font-size:13px;font-weight:600;color:#fff;margin-bottom:2px}
+.step-dsc{font-size:12px;color:var(--slt);line-height:1.55}
+
+.hl-box{background:rgba(13,148,136,.1);border:1px solid rgba(13,148,136,.25);border-radius:10px;padding:14px 18px;margin-top:20px}
+.hl-lbl{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tm);margin-bottom:5px}
+.hl-text{font-size:13px;color:#CBD5E1;line-height:1.65}
+
+.tag-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+.s-tag{padding:11px 20px;background:rgba(13,148,136,.12);border:1px solid rgba(13,148,136,.25);border-radius:10px;font-size:13px;color:var(--tm)}
+
+.bg1{background:linear-gradient(135deg,#0D1E3A 0%,#1A2E5A 60%,#0B3D3D 100%)}
+.bg2{background:#0F1923}.bg3{background:#1A2540}.bg4{background:#0F1923}
+.bg5{background:#1A2540}.bg6{background:#0F1923}.bg7{background:#1A2540}
+.bg8{background:linear-gradient(135deg,#0D1E3A 0%,#1A2E5A 100%)}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"><div id="progress-fill" style="width:12.5%"></div></div>
+<div id="counter">1 / 8</div>
+
+<div id="stage">
+
+<!-- SLIDE 1 -->
+<div class="slide active bg1"><div class="slide-inner">
+  <div class="accent teal"></div>
+  <div class="s1-kicker">Saskatchewan Public Service</div>
+  <div class="s1-title">Succession Readiness<br>Diagnostic</div>
+  <div class="s1-divider"></div>
+  <div class="s1-sub">A walkthrough for ministry managers — how to assess your team, match successors, capture knowledge, and track progress over time.</div>
+  <div class="s1-tag">⏱ Takes about 5 minutes &nbsp;·&nbsp; Works in any browser &nbsp;·&nbsp; No login required</div>
+</div></div>
+
+<!-- SLIDE 2 -->
+<div class="slide bg2"><div class="slide-inner">
+  <div class="accent teal"></div>
+  <div class="eyebrow">What this tool does</div>
+  <div class="s-title" style="font-size:40px">Four tabs. One complete<br>succession planning system.</div>
+  <div class="kp-list">
+    <div class="kp"><div class="kp-dot"></div><div class="kp-text"><strong style="color:#fff">Assess</strong> — Score each team member on retirement risk, role criticality, and knowledge transferability. Get a ranked priority list and a six-month action plan.</div></div>
+    <div class="kp"><div class="kp-dot"></div><div class="kp-text"><strong style="color:#fff">Match</strong> — Pair your highest-risk roles with internal successor candidates. Track each candidate's readiness and the development gap.</div></div>
+    <div class="kp"><div class="kp-dot"></div><div class="kp-text"><strong style="color:#fff">Knowledge Capture</strong> — A structured questionnaire the departing person fills out. Exports a formatted handover document ready to file or share.</div></div>
+    <div class="kp"><div class="kp-dot"></div><div class="kp-text"><strong style="color:#fff">Follow-up</strong> — Save checkpoints at three, six, and twelve months. Track whether your succession readiness is improving over time.</div></div>
+  </div>
+</div></div>
+
+<!-- SLIDE 3 -->
+<div class="slide bg3"><div class="slide-inner">
+  <div class="accent gold"></div>
+  <div class="two-col">
+    <div>
+      <div class="eyebrow">Tab 1 — Assess</div>
+      <div class="s-title" style="font-size:36px">Rate your team<br>and get your<br>risk picture</div>
+      <div class="step-list">
+        <div class="step-item"><div class="step-num">1</div><div><div class="step-ttl">Enter your ministry and branch</div><div class="step-dsc">Makes the output specific to your context</div></div></div>
+        <div class="step-item"><div class="step-num">2</div><div><div class="step-ttl">Add each team member</div><div class="step-dsc">Rate retirement risk, role criticality, and knowledge transferability using simple dropdowns</div></div></div>
+        <div class="step-item"><div class="step-num">3</div><div><div class="step-ttl">Select bench strength, then generate</div><div class="step-dsc">Ranked roles, risk scores, and a six-month action plan appear instantly</div></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="mock">
+        <div class="mock-bar">Assess — Team Members</div>
+        <div class="mock-body">
+          <div class="mock-lbl">Ministry / branch</div>
+          <div class="mock-input focus">Ministry of Justice — Court Services</div>
+          <div class="mock-lbl" style="margin-top:2px">Team members</div>
+          <div class="mock-row"><div class="mock-cell hd">Position</div><div class="mock-cell hd">Retire</div><div class="mock-cell hd">Criticality</div><div class="mock-cell hd">Knowledge</div></div>
+          <div class="mock-row"><div class="mock-cell">Sr. Policy Analyst</div><div class="mock-cell red">High</div><div class="mock-cell red">Critical</div><div class="mock-cell red">Tacit</div></div>
+          <div class="mock-row"><div class="mock-cell">IT Systems Lead</div><div class="mock-cell amber">Medium</div><div class="mock-cell red">Critical</div><div class="mock-cell amber">Moderate</div></div>
+          <div class="mock-row" style="margin-bottom:8px"><div class="mock-cell">HR Coordinator</div><div class="mock-cell green">Low</div><div class="mock-cell amber">Important</div><div class="mock-cell green">Documented</div></div>
+          <div class="mock-btn">Generate Readiness Assessment →</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<!-- SLIDE 4 -->
+<div class="slide bg4"><div class="slide-inner">
+  <div class="accent teal"></div>
+  <div class="two-col">
+    <div>
+      <div class="eyebrow">Tab 1 — Your results</div>
+      <div class="s-title" style="font-size:36px">Four things your<br>assessment gives you</div>
+      <div class="step-list">
+        <div class="step-item"><div class="step-num" style="background:rgba(185,28,28,.15);border-color:#B91C1C;color:#B91C1C">!</div><div><div class="step-ttl">Risk scorecard</div><div class="step-dsc">Overall risk level, high-risk role count, average score</div></div></div>
+        <div class="step-item"><div class="step-num">→</div><div><div class="step-ttl">Priority ranking</div><div class="step-dsc">Every role ranked highest to lowest — know exactly where to act first</div></div></div>
+        <div class="step-item"><div class="step-num">3</div><div><div class="step-ttl">Six-month action plan</div><div class="step-dsc">Three specific, practical actions tailored to your team's risk profile</div></div></div>
+        <div class="step-item"><div class="step-num" style="background:rgba(6,95,70,.2);border-color:#065F46;color:#065F46">◆</div><div><div class="step-ttl">EDI lens and quick win</div><div class="step-dsc">An equity consideration and one action you can take this week</div></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="mock">
+        <div class="mock-bar" style="background:#064E4E">Assessment Results — Ministry of Justice</div>
+        <div class="mock-body">
+          <div class="result-scores">
+            <div class="r-sc"><div class="r-num r-red">High</div><div class="r-lbl">Overall risk</div></div>
+            <div class="r-sc"><div class="r-num">7.2</div><div class="r-lbl">Avg score /9</div></div>
+          </div>
+          <div style="font-size:9px;font-weight:600;color:#94A3B8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px">Priority ranking</div>
+          <div class="r-role"><div class="r-dot dot-red"></div><span class="r-badge rb-h">High</span> Sr. Policy Analyst — 9/9</div>
+          <div class="r-role"><div class="r-dot dot-red"></div><span class="r-badge rb-h">High</span> Director of Ops — 9/9</div>
+          <div class="r-role"><div class="r-dot dot-amber"></div><span class="r-badge rb-m">Mod</span> IT Systems Lead — 7/9</div>
+          <div class="r-role" style="border:none"><div class="r-dot dot-green"></div>HR Coordinator — 3/9</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<!-- SLIDE 5 -->
+<div class="slide bg5"><div class="slide-inner">
+  <div class="accent gold"></div>
+  <div class="two-col">
+    <div>
+      <div class="eyebrow">Tab 2 — Match</div>
+      <div class="s-title" style="font-size:36px">Pair your high-risk<br>roles with internal<br>successors</div>
+      <div class="s-sub" style="margin-top:12px">After you run your assessment, high and moderate-risk roles appear here automatically. Add internal candidates and rate their readiness — early, developing, or ready now.</div>
+      <div class="hl-box"><div class="hl-lbl">Saves automatically</div><div class="hl-text">Everything in the Match tab saves between sessions. Add candidates today and come back next week — nothing is lost.</div></div>
+    </div>
+    <div>
+      <div class="mock">
+        <div class="mock-bar">Match — Successor Candidates</div>
+        <div class="mock-body" style="padding:10px">
+          <div class="match-card">
+            <div class="match-hdr"><span class="r-badge rb-h">High risk</span> Sr. Policy Analyst <span style="margin-left:auto;font-size:9px;color:#94A3B8">9/9</span></div>
+            <div class="match-body">
+              <div class="match-row"><div><div style="font-size:10px;font-weight:600;color:#1E293B">M. Tanchak — Policy Officer</div><div style="font-size:9px;color:#94A3B8">Developing (1–2 yrs)</div><div class="bar-wrap"><div class="bar-fill" style="width:55%;background:#D97706"></div></div></div><div style="font-size:9px;color:#94A3B8">Gap: medium</div></div>
+              <div class="match-row" style="border:none"><div><div style="font-size:10px;font-weight:600;color:#1E293B">D. Freeland — Sr. Analyst</div><div style="font-size:9px;color:#94A3B8">Ready now</div><div class="bar-wrap"><div class="bar-fill" style="width:100%;background:#059669"></div></div></div><div style="font-size:9px;color:#059669;font-weight:600">✓ Ready</div></div>
+            </div>
+          </div>
+          <div class="match-card">
+            <div class="match-hdr"><span class="r-badge rb-m">Mod risk</span> IT Systems Lead <span style="margin-left:auto;font-size:9px;color:#94A3B8">7/9</span></div>
+            <div class="match-body" style="font-size:10px;color:#94A3B8;font-style:italic">No candidates yet — add one below</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<!-- SLIDE 6 -->
+<div class="slide bg6"><div class="slide-inner">
+  <div class="accent teal"></div>
+  <div class="two-col">
+    <div>
+      <div class="eyebrow">Tab 3 — Knowledge Capture</div>
+      <div class="s-title" style="font-size:36px">The structured<br>handover questionnaire</div>
+      <div class="s-sub" style="margin-top:12px">The departing role-holder fills this out across six categories. One click exports a formatted handover document ready to file or share.</div>
+      <div class="step-list" style="margin-top:16px">
+        <div class="step-item"><div class="kp-dot" style="margin-top:5px;width:7px;height:7px;flex-shrink:0"></div><div class="step-dsc">Key stakeholder relationships — internal and external</div></div>
+        <div class="step-item"><div class="kp-dot" style="margin-top:5px;width:7px;height:7px;flex-shrink:0"></div><div class="step-dsc">Undocumented processes and workarounds</div></div>
+        <div class="step-item"><div class="kp-dot" style="margin-top:5px;width:7px;height:7px;flex-shrink:0"></div><div class="step-dsc">Where critical files and systems live</div></div>
+        <div class="step-item"><div class="kp-dot" style="margin-top:5px;width:7px;height:7px;flex-shrink:0"></div><div class="step-dsc">Decision-making context and organizational history</div></div>
+        <div class="step-item"><div class="kp-dot" style="margin-top:5px;width:7px;height:7px;flex-shrink:0"></div><div class="step-dsc">Indigenous and community consultation relationships</div></div>
+        <div class="step-item" style="border:none"><div class="kp-dot" style="margin-top:5px;width:7px;height:7px;flex-shrink:0"></div><div class="step-dsc">Ongoing commitments and first 30 days for the successor</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="mock">
+        <div class="mock-bar">Knowledge Capture — Sr. Policy Analyst</div>
+        <div class="mock-body" style="padding:8px">
+          <div class="kc-sec"><div class="kc-hdr">📞 Key stakeholder relationships <span style="margin-left:auto;font-size:9px;color:#94A3B8">▼</span></div><div class="kc-field focus">Jane Smith, PSC — joint workforce planning. Bob Lee, Finance — budget approvals...</div></div>
+          <div class="kc-sec"><div class="kc-hdr">🌿 Indigenous &amp; community consultation <span style="margin-left:auto;font-size:9px;color:#94A3B8">▼</span></div><div class="kc-field">Duty to consult with Métis Nation SK on northern corridor file. Next engagement due March 2026...</div></div>
+          <div class="kc-sec"><div class="kc-hdr">📅 Ongoing commitments <span style="margin-left:auto;font-size:9px;color:#94A3B8">▼</span></div></div>
+          <div style="margin-top:7px;display:flex;gap:5px"><div class="mock-btn teal" style="font-size:10px;padding:6px 12px">Save</div><div class="mock-btn" style="font-size:10px;padding:6px 12px;background:#475569">Export document</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<!-- SLIDE 7 -->
+<div class="slide bg7"><div class="slide-inner">
+  <div class="accent gold"></div>
+  <div class="two-col">
+    <div>
+      <div class="eyebrow">Tab 4 — Follow-up</div>
+      <div class="s-title" style="font-size:36px">Track your progress<br>over time</div>
+      <div class="s-sub" style="margin-top:12px">Save checkpoints at three, six, and twelve months. The tool compares each one to the previous — showing whether your average risk score is going up or down.</div>
+      <div class="hl-box"><div class="hl-lbl">Recommended cadence</div><div class="hl-text">Baseline now. Three months. Six months. Twelve months. A dropping score means your succession actions are working.</div></div>
+    </div>
+    <div>
+      <div class="mock">
+        <div class="mock-bar">Follow-up — Progress Checkpoints</div>
+        <div class="mock-body" style="padding:10px">
+          <div class="fu-entry">
+            <div class="fu-hdr"><div><div style="font-size:11px;font-weight:600;color:#1E293B">Ministry of Justice</div><div class="fu-date">6-month checkpoint — Dec 2026</div></div><span class="fu-badge" style="background:#FEF3C7;color:#92400E">Moderate risk</span></div>
+            <div class="fu-grid">
+              <div class="fu-cell"><div class="fu-num" style="color:#92400E">5.8</div><div class="fu-lbl">Avg /9</div><div class="fu-arrow">▼ 1.4</div></div>
+              <div class="fu-cell"><div class="fu-num" style="color:#065F46">1</div><div class="fu-lbl">High-risk</div><div class="fu-arrow">▼ 1</div></div>
+              <div class="fu-cell"><div class="fu-num">4</div><div class="fu-lbl">Roles</div></div>
+            </div>
+          </div>
+          <div class="fu-entry" style="opacity:.55">
+            <div class="fu-hdr"><div><div style="font-size:11px;font-weight:600;color:#1E293B">Ministry of Justice</div><div class="fu-date">Baseline — Jun 2026</div></div><span class="fu-badge" style="background:#FEE2E2;color:#B91C1C">High risk</span></div>
+            <div class="fu-grid">
+              <div class="fu-cell"><div class="fu-num" style="color:#B91C1C">7.2</div><div class="fu-lbl">Avg /9</div></div>
+              <div class="fu-cell"><div class="fu-num" style="color:#B91C1C">2</div><div class="fu-lbl">High-risk</div></div>
+              <div class="fu-cell"><div class="fu-num">4</div><div class="fu-lbl">Roles</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<!-- SLIDE 8 -->
+<div class="slide bg8"><div class="slide-inner" style="align-items:center;text-align:center">
+  <div class="accent teal"></div>
+  <div class="eyebrow" style="text-align:center">Saskatchewan Public Service</div>
+  <div class="s-title" style="font-size:44px;text-align:center">Saskatchewan has a five-year window.<br>This tool helps you use it.</div>
+  <div class="s1-divider" style="margin:22px auto"></div>
+  <div class="s-sub" style="text-align:center;max-width:680px;color:#64748B">Open the file in any browser. No login. No internet needed after setup.<br>Start with the Assess tab — your first assessment takes five minutes.</div>
+  <div class="tag-row">
+    <div class="s-tag">🔒 Your data stays on your device</div>
+    <div class="s-tag">📂 Single HTML file — open anywhere</div>
+    <div class="s-tag">💾 Auto-saves between sessions</div>
+  </div>
+</div></div>
+
+</div><!-- /stage -->
+
+<div id="controls">
+  <button class="ctrl-btn" id="play-btn" onclick="togglePlay()">▶ <span id="play-label">Play with voiceover</span></button>
+  <div class="ctrl-sep"></div>
+  <button class="ctrl-btn" id="prev-btn" onclick="goSlide(current-1)" disabled>← Prev</button>
+  <button class="ctrl-btn" id="next-btn" onclick="goSlide(current+1)">Next →</button>
+  <div id="waveform" class="paused"><div class="wb"></div><div class="wb"></div><div class="wb"></div><div class="wb"></div><div class="wb"></div><div class="wb"></div><div class="wb"></div></div>
+  <div id="status-txt">Ready — press Play or tap spacebar</div>
+
+  <div class="voice-ctrl">
+    <label>Voice</label>
+    <select id="voice-sel" onchange="pickVoice()"></select>
+    <label style="margin-left:8px">Speed</label>
+    <input type="range" id="rate-sl" min="0.7" max="1.1" step="0.05" value="0.88" style="width:70px" oninput="document.getElementById('rate-val').textContent=parseFloat(this.value).toFixed(2)">
+    <span class="rate-val" id="rate-val">0.88</span>
+    <label style="margin-left:6px">Pitch</label>
+    <input type="range" id="pitch-sl" min="0.85" max="1.15" step="0.05" value="1.05" style="width:60px" oninput="document.getElementById('pitch-val').textContent=parseFloat(this.value).toFixed(2)">
+    <span class="rate-val" id="pitch-val">1.05</span>
+  </div>
+</div>
+
+<script>
+// ── Scripts — short sentences for more natural delivery ────────────────────
+const SCRIPTS = [
+  [
+    "Welcome to the Succession Readiness Diagnostic.",
+    "This tool was built for Saskatchewan Public Service managers.",
+    "It helps you get ahead of the retirement wave — before it peaks in 2030.",
+    "This walkthrough covers everything the tool can do, tab by tab."
+  ],
+  [
+    "The tool has four tabs that work together.",
+    "The first tab, Assess, scores each team member on three dimensions of succession risk.",
+    "The second tab, Match, pairs your high-risk roles with internal successor candidates.",
+    "The third tab, Knowledge Capture, is a structured questionnaire that exports a handover document.",
+    "And the fourth tab, Follow-up, tracks your progress over time through saved checkpoints.",
+    "Let's walk through each one."
+  ],
+  [
+    "Start with the Assess tab.",
+    "At the top, enter your ministry and branch name.",
+    "The more specific you are, the more useful your output will be.",
+    "Then add your team members one by one.",
+    "For each person, you rate three things using simple dropdowns.",
+    "First — their retirement risk. Are they leaving in one to three years, three to five, or five plus?",
+    "Second — how critical their role is. Critical, important, or routine.",
+    "Third — how well their knowledge is documented. Tacit, partially documented, or well captured.",
+    "Add as many team members as you need."
+  ],
+  [
+    "Once you've rated your team, select your bench strength and hit Generate.",
+    "The tool scores every role out of nine.",
+    "You get four things in your results.",
+    "First, an overall risk scorecard — showing your risk level, high-risk role count, and average score.",
+    "Second, a priority ranking — every role from highest to lowest risk, so you know exactly where to act first.",
+    "Third, a six-month action plan — three specific, practical steps tailored to your team's risk profile.",
+    "And fourth, an EDI lens with an Indigenous consideration and a quick win you can do this week. Below the scorecard you'll also see a score legend explaining exactly what each range means — low, moderate, or high — and what action it calls for."
+  ],
+  [
+    "The second tab is Match.",
+    "After you run your assessment, your high and moderate-risk roles appear here automatically.",
+    "No re-entry needed.",
+    "For each role, you add internal candidates who could grow into the position.",
+    "You rate their readiness — early, developing, or ready now.",
+    "A progress bar shows the development gap at a glance.",
+    "Everything saves automatically between sessions.",
+    "You can build out your successor map over days or weeks without losing any work."
+  ],
+  [
+    "The third tab is Knowledge Capture.",
+    "This is the questionnaire the departing role-holder fills out.",
+    "It covers six categories where institutional knowledge most often gets lost.",
+    "Key stakeholder relationships — both internal and external.",
+    "Undocumented processes and workarounds.",
+    "Where critical files and systems live.",
+    "Decision-making context — the why behind how things are done.",
+    "Indigenous and community consultation obligations.",
+    "And ongoing commitments the successor needs to pick up immediately.",
+    "When the questionnaire is complete, one click exports a formatted text document — ready to file or share."
+  ],
+  [
+    "The fourth tab is Follow-up.",
+    "Every time you update your assessment, you can save a checkpoint here.",
+    "The tool compares each checkpoint to the previous one.",
+    "Trend arrows show whether your average risk score is going up or down.",
+    "A dropping score means your succession actions are working.",
+    "The recommended cadence is a baseline now, then three months, six months, and twelve months."
+  ],
+  [
+    "That's the full tool.",
+    "It's a single HTML file — open it in Chrome, Firefox, or Edge.",
+    "No login. No internet connection needed after setup. No installation.",
+    "Everything saves automatically in your browser between sessions.",
+    "Open the tool. Go to the Assess tab.",
+    "Your team's succession readiness picture is five minutes away.",
+    "Saskatchewan has a five-year window before the retirement wave peaks.",
+    "This is how you use it."
+  ]
+];
+
+let current = 0;
+const TOTAL = 8;
+let playing = false;
+let synth = window.speechSynthesis;
+let voices = [];
+let chosenVoice = null;
+let sentenceIdx = 0;
+let autoTimer = null;
+
+// ── Voice loading ──────────────────────────────────────────────────────────
+function loadVoices() {
+  const all = synth.getVoices();
+  // Prefer high-quality English voices — prioritise neural/enhanced ones
+  const priority = [
+    'Samantha','Karen','Moira','Allison','Ava','Victoria',
+    'Microsoft Aria','Microsoft Jenny','Microsoft Michelle',
+    'Google UK English Female','Google US English',
+    'Joanna','Salli','Kimberly','Kendra','Ivy'
+  ];
+  let en = all.filter(v => v.lang.startsWith('en'));
+  if (en.length === 0) en = all;
+
+  // sort: priority voices first, then rest
+  en.sort((a, b) => {
+    const ai = priority.findIndex(p => a.name.includes(p));
+    const bi = priority.findIndex(p => b.name.includes(p));
+    if (ai === -1 && bi === -1) return 0;
+    if (ai === -1) return 1;
+    if (bi === -1) return -1;
+    return ai - bi;
+  });
+
+  voices = en;
+  const sel = document.getElementById('voice-sel');
+  sel.innerHTML = '';
+  voices.forEach((v, i) => {
+    const o = document.createElement('option');
+    o.value = i;
+    o.textContent = v.name.replace(/Microsoft |Google |Apple /g,'').substring(0, 26);
+    sel.appendChild(o);
+  });
+  chosenVoice = voices[0] || null;
+}
+
+function pickVoice() {
+  const i = parseInt(document.getElementById('voice-sel').value);
+  chosenVoice = voices[i] || null;
+}
+
+synth.onvoiceschanged = loadVoices;
+loadVoices();
+setTimeout(loadVoices, 500); // Chrome sometimes needs a delay
+
+// ── Navigation ─────────────────────────────────────────────────────────────
+function goSlide(n) {
+  if (n < 0 || n >= TOTAL) return;
+  stopSpeech();
+  document.querySelectorAll('.slide').forEach((s, i) => s.classList.toggle('active', i === n));
+  current = n;
+  sentenceIdx = 0;
+  document.getElementById('progress-fill').style.width = ((current+1)/TOTAL*100) + '%';
+  document.getElementById('counter').textContent = (current+1) + ' / ' + TOTAL;
+  document.getElementById('prev-btn').disabled = current === 0;
+  document.getElementById('next-btn').disabled = current === TOTAL - 1;
+  if (playing) speakSentence();
+}
+
+// ── Speech: sentence by sentence for more natural pacing ──────────────────
+function stopSpeech() {
+  if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+  synth.cancel();
+  setWave(false);
+}
+
+function setWave(on) {
+  document.getElementById('waveform').classList.toggle('paused', !on);
+}
+
+function getRate() { return parseFloat(document.getElementById('rate-sl').value); }
+function getPitch() { return parseFloat(document.getElementById('pitch-sl').value); }
+
+function speakSentence() {
+  if (!playing) return;
+  const sentences = SCRIPTS[current];
+  if (sentenceIdx >= sentences.length) {
+    // all sentences done — pause then advance
+    setWave(false);
+    if (current < TOTAL - 1) {
+      document.getElementById('status-txt').textContent = 'Next slide...';
+      autoTimer = setTimeout(() => goSlide(current + 1), 1100);
+    } else {
+      playing = false;
+      document.getElementById('play-btn').innerHTML = '▶ <span id="play-label">Play again</span>';
+      document.getElementById('status-txt').textContent = 'Finished — press Play to restart';
+    }
+    return;
+  }
+
+  const text = sentences[sentenceIdx];
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = getRate();
+  u.pitch = getPitch();
+  u.volume = 1;
+  if (chosenVoice) u.voice = chosenVoice;
+
+  u.onstart = () => {
+    setWave(true);
+    document.getElementById('status-txt').textContent = 'Slide ' + (current+1) + ' — ' + (sentenceIdx+1) + '/' + sentences.length;
+  };
+
+  u.onend = () => {
+    sentenceIdx++;
+    // short natural pause between sentences
+    const pause = text.endsWith('?') ? 350 : text.endsWith('.') ? 220 : 150;
+    autoTimer = setTimeout(() => {
+      if (playing) speakSentence();
+    }, pause);
+  };
+
+  u.onerror = (e) => {
+    if (e.error !== 'interrupted') {
+      sentenceIdx++;
+      if (playing) setTimeout(speakSentence, 100);
+    }
+  };
+
+  // Chrome keepalive workaround
+  if (synth.paused) synth.resume();
+  synth.speak(u);
+
+  // Chrome stops after ~15s — keep alive
+  setTimeout(() => { if (synth.speaking && !synth.paused) synth.resume(); }, 10000);
+}
+
+function togglePlay() {
+  if (playing) {
+    playing = false;
+    stopSpeech();
+    document.getElementById('play-btn').innerHTML = '▶ <span id="play-label">Resume</span>';
+    document.getElementById('status-txt').textContent = 'Paused';
+  } else {
+    playing = true;
+    if (current === TOTAL - 1 && sentenceIdx >= SCRIPTS[TOTAL-1].length) {
+      // restart from beginning
+      goSlide(0);
+    } else {
+      speakSentence();
+    }
+    document.getElementById('play-btn').innerHTML = '⏸ <span id="play-label">Pause</span>';
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goSlide(current + 1);
+  if (e.key === 'ArrowLeft') goSlide(current - 1);
+  if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+});
+
+// Load voices on first user interaction (required by some browsers)
+document.addEventListener('click', () => { if (voices.length === 0) loadVoices(); }, { once: true });
+</script>
+</body>
+</html>

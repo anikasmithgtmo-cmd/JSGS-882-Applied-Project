@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Succession Readiness Diagnostic — Saskatchewan Public Service</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1A2E5A;--teal:#0B6E6E;--tm:#0D9488;--tlt:#CCECE9;
+  --gold:#C9900C;--glt:#FEF3C7;--off:#F4F6F8;
+  --slate:#475569;--slt:#94A3B8;--char:#1E293B;
+  --red:#B91C1C;--rlt:#FEE2E2;--amber:#92400E;--alt:#FEF3C7;
+  --green:#065F46;--glt2:#D1FAE5;--border:#E2E8F0;--purple:#5B21B6;--plt:#EDE9FE;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--off);color:var(--char);min-height:100vh}
+
+/* Header */
+.hdr{background:var(--navy);display:flex;align-items:stretch;position:sticky;top:0;z-index:100}
+.hdr-bar{width:5px;background:var(--tm);flex-shrink:0}
+.hdr-inner{padding:13px 28px;display:flex;align-items:center;justify-content:space-between;flex:1}
+.hdr-title{font-family:'DM Serif Display',serif;font-size:17px;color:#fff}
+.hdr-sub{font-size:11px;color:var(--tlt);margin-top:1px;font-weight:300}
+.hdr-badge{background:rgba(13,148,136,.2);border:1px solid rgba(13,148,136,.4);color:var(--tlt);font-size:11px;padding:4px 12px;border-radius:20px;font-weight:500}
+
+/* Tabs */
+.tabs{background:#fff;border-bottom:1px solid var(--border);display:flex;padding:0 28px;position:sticky;top:57px;z-index:90;overflow-x:auto}
+.tab{padding:13px 20px;font-size:13px;font-weight:500;color:var(--slt);cursor:pointer;border-bottom:2.5px solid transparent;transition:all .15s;white-space:nowrap;display:flex;align-items:center;gap:7px}
+.tab:hover{color:var(--char)}
+.tab.active{color:var(--tm);border-bottom-color:var(--tm)}
+.tab-num{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--border);font-size:10px;font-weight:700;color:var(--slate)}
+.tab.active .tab-num{background:var(--tlt);color:var(--teal)}
+
+/* Pages */
+.page{display:none;max-width:980px;margin:0 auto;padding:28px 20px 80px}
+.page.active{display:block}
+
+/* Cards */
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:22px 26px;margin-bottom:16px}
+.card-hdr{display:flex;align-items:center;gap:11px;margin-bottom:16px;padding-bottom:13px;border-bottom:1px solid var(--border)}
+.ci{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.ci-teal{background:var(--tlt);color:var(--teal)}.ci-navy{background:#E8EDF5;color:var(--navy)}
+.ci-gold{background:var(--glt);color:var(--gold)}.ci-red{background:var(--rlt);color:var(--red)}
+.ci-green{background:var(--glt2);color:var(--green)}.ci-purple{background:var(--plt);color:var(--purple)}
+.card-ttl{font-size:14px;font-weight:600;color:var(--char)}
+.card-dsc{font-size:12px;color:var(--slate);margin-top:2px}
+.sect-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--slt);margin-bottom:8px}
+
+/* Forms */
+label{font-size:12px;font-weight:500;color:var(--slate);display:block;margin-bottom:4px}
+input[type=text],select,textarea,input[type=date]{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--char);background:#fff;transition:border-color .15s;outline:none}
+input[type=text]:focus,select:focus,textarea:focus,input[type=date]:focus{border-color:var(--tm);box-shadow:0 0 0 3px rgba(13,148,136,.08)}
+textarea{resize:vertical;min-height:60px}
+.fg{margin-bottom:13px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px}
+
+/* Tooltip */
+.ttip{position:relative;display:inline-flex;align-items:center;cursor:help;margin-left:4px}
+.ttip .tt-box{visibility:hidden;opacity:0;background:var(--char);color:#fff;font-size:11px;line-height:1.65;padding:10px 13px;border-radius:8px;position:absolute;z-index:300;width:270px;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);transition:opacity .18s;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.ttip .tt-box::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--char)}
+.ttip:hover .tt-box{visibility:visible;opacity:1}
+.ttip-icon{font-size:13px;color:var(--slt)}
+
+/* Team table */
+.th,.tr-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 34px;gap:8px;align-items:center}
+.th{padding:0 0 7px;border-bottom:1px solid var(--border);margin-bottom:5px}
+.th span{font-size:10px;font-weight:600;color:var(--slt);text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center}
+.tr-row{padding:6px 0;border-bottom:1px solid #F1F5F9}
+.tr-row select,.tr-row input{font-size:12px;padding:6px 9px}
+.del-btn{width:28px;height:28px;border:1px solid var(--border);border-radius:6px;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--slt);font-size:13px;transition:all .15s;flex-shrink:0}
+.del-btn:hover{border-color:var(--red);color:var(--red);background:var(--rlt)}
+.add-btn{margin-top:9px;padding:7px 14px;border:1.5px dashed var(--border);border-radius:8px;background:none;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--slate);cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .15s}
+.add-btn:hover{border-color:var(--tm);color:var(--teal);background:#F0FAFA}
+
+/* Bench */
+.bench-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bench-opt{padding:10px;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;text-align:center;transition:all .15s}
+.bench-opt:hover{border-color:var(--tm);background:#F0FAFA}
+.bench-opt.sel{border-color:var(--tm);background:var(--tlt)}
+.bench-opt .bi{font-size:18px;margin-bottom:3px}
+.bench-opt .bl{font-size:11px;font-weight:600;color:var(--char)}
+.bench-opt .bs{font-size:10px;color:var(--slt);margin-top:1px}
+
+/* Buttons */
+.primary-btn{padding:10px 28px;background:var(--navy);color:#fff;border:none;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:7px}
+.primary-btn:hover{background:#243F77;transform:translateY(-1px);box-shadow:0 4px 12px rgba(26,46,90,.22)}
+.primary-btn:disabled{background:var(--slt);cursor:not-allowed;transform:none;box-shadow:none}
+.secondary-btn{padding:8px 18px;border:1px solid var(--border);border-radius:8px;background:#fff;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:var(--slate);cursor:pointer;transition:all .15s}
+.secondary-btn:hover{border-color:var(--navy);color:var(--navy)}
+.teal-btn{padding:8px 18px;border:1px solid var(--tm);border-radius:8px;background:var(--tlt);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:var(--teal);cursor:pointer;transition:all .15s}
+.teal-btn:hover{background:var(--tm);color:#fff}
+.center{text-align:center;margin-top:20px}
+
+/* Score section */
+.score-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:12px}
+.sc{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center}
+.sc-num{font-family:'DM Serif Display',serif;font-size:30px;line-height:1;margin-bottom:3px}
+.sc-lbl{font-size:10px;color:var(--slt);font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.risk-h{color:var(--red)}.risk-m{color:var(--amber)}.risk-l{color:var(--green)}
+
+/* Score legend */
+.score-legend{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.sl-item{display:flex;gap:9px;align-items:flex-start}
+.sl-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.sl-title{font-size:12px;font-weight:600;margin-bottom:2px}
+.sl-desc{font-size:11px;color:var(--slt);line-height:1.5}
+
+/* Priority cards */
+.p-card{background:#fff;border:1px solid var(--border);border-radius:10px;margin-bottom:9px;overflow:hidden}
+.p-top{display:flex;align-items:center;padding:11px 16px;gap:10px}
+.pbadge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:6px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.bh{background:var(--rlt);color:var(--red)}.bm{background:var(--alt);color:var(--amber)}.bl2{background:var(--glt2);color:var(--green)}
+.p-name{font-size:13px;font-weight:600;color:var(--char)}
+.p-score{margin-left:auto;font-size:11px;color:var(--slt);font-weight:500}
+.p-tags{display:flex;gap:5px;padding:0 16px 10px;flex-wrap:wrap}
+.tag{font-size:10px;padding:2px 8px;border-radius:20px;border:1px solid var(--border);color:var(--slate)}
+
+/* AI output */
+.ai-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:22px 26px;margin-bottom:16px}
+.ai-card h3{font-family:'DM Serif Display',serif;font-size:17px;color:var(--char);margin-bottom:13px;padding-bottom:11px;border-bottom:1px solid var(--border)}
+.ai-sect{margin-bottom:16px}
+.ai-sect-ttl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--tm);margin-bottom:7px;display:flex;align-items:center;gap:7px}
+.ai-sect-ttl::after{content:'';flex:1;height:1px;background:var(--tlt)}
+.ai-sect p{font-size:13px;line-height:1.75;color:var(--slate)}
+.action-list{list-style:none}
+.action-list li{display:flex;gap:9px;padding:8px 0;border-bottom:1px solid #F1F5F9;font-size:13px;color:var(--slate);line-height:1.6}
+.action-list li:last-child{border-bottom:none}
+.a-num{width:20px;height:20px;background:var(--tlt);color:var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:2px}
+.edi-box{background:var(--glt2);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:11px 15px;font-size:13px;color:#065F46;line-height:1.7}
+.qw-box{background:var(--glt);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:11px 15px;font-size:13px;color:var(--amber);line-height:1.7}
+
+/* Match tab */
+.match-role-card{background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.match-role-hdr{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;background:#FAFBFC}
+.match-role-body{padding:16px 18px}
+.successor-record{border:1px solid var(--border);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.sr-hdr{padding:11px 15px;background:#F8FAFC;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;cursor:pointer;user-select:none}
+.sr-hdr:hover{background:#F1F5F9}
+.sr-name{font-size:13px;font-weight:600;color:var(--char)}
+.sr-meta{font-size:11px;color:var(--slt);margin-top:1px}
+.sr-body{display:none;padding:16px}
+.sr-body.open{display:block}
+.bar-track{height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar-fill{height:100%;border-radius:4px;transition:width .4s}
+.dev-plan-hdr{font-size:12px;font-weight:600;color:var(--char);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.dev-plan-hdr::after{content:'';flex:1;height:1px;background:var(--border)}
+.dev-action{display:grid;grid-template-columns:1fr 1fr 120px 28px;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid #F8FAFC}
+.dev-action:last-child{border-bottom:none}
+.dev-action input,.dev-action select{font-size:12px;padding:6px 9px}
+.add-dev-btn{margin-top:8px;padding:6px 13px;border:1.5px dashed var(--border);border-radius:7px;background:none;font-family:'DM Sans',sans-serif;font-size:11px;color:var(--slate);cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .15s}
+.add-dev-btn:hover{border-color:var(--tm);color:var(--teal);background:#F0FAFA}
+.mentorship-section{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.mentor-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.meeting-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{padding:5px 12px;border:1.5px solid var(--border);border-radius:20px;font-size:11px;color:var(--slate);cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--tm);color:var(--teal)}
+.chip.sel{border-color:var(--tm);background:var(--tlt);color:var(--teal);font-weight:500}
+.kc-link-section{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.kc-link-card{background:var(--off);border:1px solid var(--border);border-radius:9px;padding:13px 15px;display:flex;align-items:center;gap:12px}
+.kc-link-info{flex:1}
+.kc-link-name{font-size:13px;font-weight:600;color:var(--char)}
+.kc-link-status{font-size:11px;margin-top:2px}
+.kcs-done{color:var(--green);font-weight:500}
+.kcs-pending{color:var(--amber);font-weight:500}
+.kcs-none{color:var(--slt)}
+
+/* KC multi-role */
+.kc-role-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.kc-role-tab{padding:6px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:12px;font-weight:500;color:var(--slate);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:7px}
+.kc-role-tab:hover{border-color:var(--tm);color:var(--teal)}
+.kc-role-tab.active{border-color:var(--tm);background:var(--tlt);color:var(--teal)}
+.kc-tab-del{font-size:13px;color:var(--slt);transition:color .15s;line-height:1}
+.kc-tab-del:hover{color:var(--red)}
+.add-kc-btn{padding:6px 13px;border:1.5px dashed var(--border);border-radius:8px;background:none;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--slate);cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .15s}
+.add-kc-btn:hover{border-color:var(--tm);color:var(--teal);background:#F0FAFA}
+
+/* KC sections */
+.kc-section{background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.kc-shdr{padding:13px 18px;background:#F8FAFC;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;cursor:pointer;user-select:none}
+.kc-shdr:hover{background:#F1F5F9}
+.kc-sbody{padding:18px;display:none}
+.kc-sbody.open{display:block}
+.kc-q{margin-bottom:16px}
+.kc-q label{font-size:13px;font-weight:500;color:var(--char);margin-bottom:5px}
+.kc-hint{font-size:11px;color:var(--slt);margin-bottom:5px;font-style:italic}
+.chevron{margin-left:auto;font-size:11px;color:var(--slt);transition:transform .2s}
+.chevron.open{transform:rotate(180deg)}
+
+/* Follow-up */
+.fu-entry{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:11px}
+.fu-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.fe-date{font-size:11px;color:var(--slt)}
+.trend-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.trend-cell{background:var(--off);border-radius:8px;padding:11px;text-align:center}
+.trend-num{font-size:20px;font-weight:600;font-family:'DM Serif Display',serif}
+.trend-lbl{font-size:10px;color:var(--slt);text-transform:uppercase;letter-spacing:.04em;margin-top:1px}
+.trend-arrow{font-size:10px;margin-top:2px}
+.t-dn{color:var(--green)}.t-up{color:var(--red)}
+.empty-state{text-align:center;padding:40px 20px;color:var(--slt)}
+.empty-state .es-icon{font-size:36px;margin-bottom:10px}
+.empty-state p{font-size:13px;line-height:1.6}
+.results-hdr{background:var(--navy);border-radius:12px;padding:20px 26px;margin-bottom:12px;border-left:5px solid var(--tm)}
+.results-hdr-ttl{font-family:'DM Serif Display',serif;font-size:19px;color:#fff;margin-bottom:3px}
+.results-hdr-meta{font-size:12px;color:var(--tlt)}
+.info-banner{background:rgba(13,148,136,.08);border:1px solid rgba(13,148,136,.2);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--teal);margin-bottom:16px;line-height:1.6}
+.spinner{width:16px;height:16px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--char);color:#fff;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:500;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-bar"></div>
+  <div class="hdr-inner">
+    <div>
+      <div class="hdr-title">Succession Readiness Diagnostic</div>
+      <div class="hdr-sub">Saskatchewan Public Service — Manager Assessment Tool</div>
+    </div>
+    <div class="hdr-badge">JSGS 882 Applied Project</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('assess')"><span class="tab-num">1</span>Assess</div>
+  <div class="tab" onclick="switchTab('match')"><span class="tab-num">2</span>Match &amp; Develop</div>
+  <div class="tab" onclick="switchTab('knowledge')"><span class="tab-num">3</span>Knowledge Capture</div>
+  <div class="tab" onclick="switchTab('followup')"><span class="tab-num">4</span>Follow-up</div>
+</div>
+
+<!-- TAB 1: ASSESS -->
+<div class="page active" id="tab-assess">
+  <div class="card">
+    <div class="card-hdr"><div class="ci ci-navy">🏛️</div><div><div class="card-ttl">Ministry &amp; role</div><div class="card-dsc">Context makes your assessment more specific</div></div></div>
+    <div class="f2">
+      <div class="fg"><label>Ministry / branch</label><input type="text" id="ministry" placeholder="e.g. Ministry of Health — Primary Care Branch"></div>
+      <div class="fg"><label>Your position (optional)</label><input type="text" id="mgr-name" placeholder="e.g. Director, Workforce Planning"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><div class="ci ci-teal">👥</div><div><div class="card-ttl">Team members</div><div class="card-dsc">Rate each direct report across three succession risk dimensions</div></div></div>
+    <div class="th">
+      <span>Name / position</span>
+      <span>Retirement risk</span>
+      <span>Role criticality
+        <span class="ttip">
+          <span class="ttip-icon">ℹ️</span>
+          <span class="tt-box">
+            <strong>Critical</strong> — operations disrupted immediately if vacant. Nobody else can cover it quickly.<br><br>
+            <strong>Important</strong> — creates problems if vacant but can be covered short-term. Impact is mainly internal.<br><br>
+            <strong>Routine</strong> — work can be redistributed or delayed without major consequence.
+          </span>
+        </span>
+      </span>
+      <span>Knowledge transferability
+        <span class="ttip">
+          <span class="ttip-icon">ℹ️</span>
+          <span class="tt-box">
+            <strong>Low (tacit)</strong> — knowledge exists only in the person's head. Little or nothing documented.<br><br>
+            <strong>Moderate</strong> — some documentation exists but gaps remain. A new person would struggle.<br><br>
+            <strong>High (documented)</strong> — clear records, manuals, or handover notes a successor could follow.
+          </span>
+        </span>
+      </span>
+      <span></span>
+    </div>
+    <div id="team-list"></div>
+    <button class="add-btn" onclick="addMember()">＋ Add team member</button>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><div class="ci ci-gold">📊</div><div><div class="card-ttl">Bench strength</div><div class="card-dsc">How many ready successors exist across your team?</div></div></div>
+    <div class="bench-grid">
+      <div class="bench-opt sel" onclick="selBench(this,'none')"><div class="bi">⚠️</div><div class="bl">None</div><div class="bs">No successors</div></div>
+      <div class="bench-opt" onclick="selBench(this,'low')"><div class="bi">🌱</div><div class="bl">Emerging</div><div class="bs">1–2, not ready</div></div>
+      <div class="bench-opt" onclick="selBench(this,'medium')"><div class="bi">📈</div><div class="bl">Developing</div><div class="bs">2–3, some gaps</div></div>
+      <div class="bench-opt" onclick="selBench(this,'strong')"><div class="bi">✅</div><div class="bl">Strong</div><div class="bs">3+ near-ready</div></div>
+    </div>
+    <div class="fg" style="margin-top:16px"><label>Additional context (optional)</label><textarea id="context" placeholder="e.g. Recent reorg, hiring freeze, specialized roles, Indigenous consultation responsibilities..."></textarea></div>
+    <div class="center"><button class="primary-btn" id="gen-btn" onclick="runAssess()">Generate readiness assessment →</button></div>
+  </div>
+
+  <div id="assess-results"></div>
+</div>
+
+<!-- TAB 2: MATCH & DEVELOP -->
+<div class="page" id="tab-match">
+  <div class="info-banner">💡 For each high or moderate-risk role, add successor candidates and build their full succession record — development plan, mentorship structure, and knowledge capture assignment.</div>
+  <div id="match-content"></div>
+</div>
+
+<!-- TAB 3: KNOWLEDGE CAPTURE -->
+<div class="page" id="tab-knowledge">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="ci ci-teal">🎓</div>
+      <div><div class="card-ttl">Knowledge capture questionnaire</div><div class="card-dsc">Document each departing role — switch between roles using the tabs below</div></div>
+      <button class="add-kc-btn" style="margin-left:auto" onclick="addKCRole()">＋ Add role</button>
+    </div>
+    <div class="kc-role-tabs" id="kc-role-tabs"></div>
+    <div class="f3">
+      <div class="fg"><label>Role being documented</label><input type="text" id="kc-role" placeholder="e.g. Senior Policy Analyst" oninput="kcSync('role',this.value)"></div>
+      <div class="fg"><label>Role-holder name</label><input type="text" id="kc-person" placeholder="e.g. Janet Reimer" oninput="kcSync('person',this.value)"></div>
+      <div class="fg"><label>Assigned successor</label><select id="kc-successor" onchange="kcSync('successor',this.value)"><option value="">— Select successor —</option></select></div>
+    </div>
+    <div class="fg"><label>Ministry / branch</label><input type="text" id="kc-ministry" placeholder="e.g. Ministry of Justice — Court Services" oninput="kcSync('ministry',this.value)"></div>
+  </div>
+
+  <div class="kc-section"><div class="kc-shdr" onclick="toggleKCS(this)"><div class="ci ci-navy" style="width:28px;height:28px;font-size:13px">📞</div><div><div class="card-ttl">Key stakeholder relationships</div><div class="card-dsc">Who this role depends on — and who depends on it</div></div><div class="chevron">▼</div></div>
+  <div class="kc-sbody">
+    <div class="kc-q"><label>Internal contacts</label><div class="kc-hint">Name, ministry, and why the relationship matters</div><textarea id="kc-internal" rows="3" placeholder="e.g. Jane Smith, PSC — coordinates joint workforce planning..." oninput="kcSync('internal',this.value)"></textarea></div>
+    <div class="kc-q"><label>External stakeholders and community partners</label><div class="kc-hint">Include Indigenous community contacts, advocacy groups, service providers, federal counterparts</div><textarea id="kc-external" rows="3" placeholder="e.g. Treaty 4 liaison office — quarterly consultation on land-use files..." oninput="kcSync('external',this.value)"></textarea></div>
+    <div class="kc-q"><label>Relationships requiring special care or context</label><div class="kc-hint">Trust built over time — a cold handoff would cause problems</div><textarea id="kc-sensitive" rows="2" placeholder="e.g. Elder advisor — relationship built over 6 years, needs warm introduction..." oninput="kcSync('sensitive',this.value)"></textarea></div>
+  </div></div>
+
+  <div class="kc-section"><div class="kc-shdr" onclick="toggleKCS(this)"><div class="ci ci-gold" style="width:28px;height:28px;font-size:13px">⚙️</div><div><div class="card-ttl">Undocumented processes &amp; workarounds</div><div class="card-dsc">The things that only exist in someone's head</div></div><div class="chevron">▼</div></div>
+  <div class="kc-sbody">
+    <div class="kc-q"><label>Processes that exist but aren't written down</label><div class="kc-hint">What would a new person get wrong in their first month?</div><textarea id="kc-proc" rows="3" placeholder="e.g. Reimbursement requests over $5K need a pre-approval call with CFO's EA first..." oninput="kcSync('proc',this.value)"></textarea></div>
+    <div class="kc-q"><label>Workarounds you use because the official process doesn't work</label><textarea id="kc-workaround" rows="2" placeholder="e.g. HR system doesn't catch acting pay — always confirm with payroll directly..." oninput="kcSync('workaround',this.value)"></textarea></div>
+    <div class="kc-q"><label>Seasonal or cyclical tasks that are easy to miss</label><textarea id="kc-cyclical" rows="2" placeholder="e.g. Q3 reporting window closes 2 weeks earlier than the system shows..." oninput="kcSync('cyclical',this.value)"></textarea></div>
+  </div></div>
+
+  <div class="kc-section"><div class="kc-shdr" onclick="toggleKCS(this)"><div class="ci ci-teal" style="width:28px;height:28px;font-size:13px">📁</div><div><div class="card-ttl">Where things live</div><div class="card-dsc">Files, systems, access, and institutional memory locations</div></div><div class="chevron">▼</div></div>
+  <div class="kc-sbody">
+    <div class="kc-q"><label>Critical files and where they're stored</label><div class="kc-hint">SharePoint paths, shared drives, physical filing locations</div><textarea id="kc-files" rows="3" placeholder="e.g. Active policy files: SharePoint > Ministry > Policy > Active 2024-25..." oninput="kcSync('files',this.value)"></textarea></div>
+    <div class="kc-q"><label>Systems access this role needs (and how to get it)</label><textarea id="kc-systems" rows="2" placeholder="e.g. MIDAS financial system — request through IT helpdesk, requires DM approval, takes ~3 weeks..." oninput="kcSync('systems',this.value)"></textarea></div>
+    <div class="kc-q"><label>Anything stored locally or informally</label><textarea id="kc-informal" rows="2" placeholder="e.g. Stakeholder briefing notes 2019–2022 in Outlook archive — will export before departure..." oninput="kcSync('informal',this.value)"></textarea></div>
+  </div></div>
+
+  <div class="kc-section"><div class="kc-shdr" onclick="toggleKCS(this)"><div class="ci ci-navy" style="width:28px;height:28px;font-size:13px">🧭</div><div><div class="card-ttl">Decision-making context</div><div class="card-dsc">Why things are done the way they are</div></div><div class="chevron">▼</div></div>
+  <div class="kc-sbody">
+    <div class="kc-q"><label>Decisions this role makes regularly — and what guides them</label><textarea id="kc-decisions" rows="3" placeholder="e.g. Complaint triage uses 2021 internal rubric, not the PSC guide..." oninput="kcSync('decisions',this.value)"></textarea></div>
+    <div class="kc-q"><label>Political or organizational sensitivities a successor must understand</label><div class="kc-hint">Things not in any policy but that shape how this role operates</div><textarea id="kc-politics" rows="2" placeholder="e.g. Ministry X and Y have longstanding tension over jurisdiction on this file..." oninput="kcSync('politics',this.value)"></textarea></div>
+    <div class="kc-q"><label>Decisions made intentionally that shouldn't be reversed without context</label><textarea id="kc-history" rows="2" placeholder="e.g. 2022 funding formula deliberately weighted rural communities — preserve that intent..." oninput="kcSync('history',this.value)"></textarea></div>
+  </div></div>
+
+  <div class="kc-section"><div class="kc-shdr" onclick="toggleKCS(this)"><div class="ci ci-green" style="width:28px;height:28px;font-size:13px">🌿</div><div><div class="card-ttl">Indigenous &amp; community consultation</div><div class="card-dsc">Relationships and protocols requiring particular care in transition</div></div><div class="chevron">▼</div></div>
+  <div class="kc-sbody">
+    <div class="kc-q"><label>Active Indigenous consultation relationships or obligations</label><div class="kc-hint">Treaty obligations, UNDRIP-related commitments, informal engagement protocols</div><textarea id="kc-indigenous" rows="3" placeholder="e.g. Duty to consult with Métis Nation SK on northern corridor file. Next engagement March 2026..." oninput="kcSync('indigenous',this.value)"></textarea></div>
+    <div class="kc-q"><label>Community consultation commitments in progress or pending</label><textarea id="kc-community" rows="2" placeholder="e.g. Three roundtables committed by Minister — two done, one outstanding Q1 2026..." oninput="kcSync('community',this.value)"></textarea></div>
+    <div class="kc-q"><label>Protocols or preferences specific to these relationships</label><div class="kc-hint">How meetings are structured, who should be in the room, communication preferences</div><textarea id="kc-protocols" rows="2" placeholder="e.g. Elder advisors prefer in-person, not video. Always open with land acknowledgment..." oninput="kcSync('protocols',this.value)"></textarea></div>
+  </div></div>
+
+  <div class="kc-section"><div class="kc-shdr" onclick="toggleKCS(this)"><div class="ci ci-red" style="width:28px;height:28px;font-size:13px">📅</div><div><div class="card-ttl">Ongoing commitments &amp; successor priorities</div><div class="card-dsc">What the successor must pick up immediately</div></div><div class="chevron">▼</div></div>
+  <div class="kc-sbody">
+    <div class="kc-q"><label>Commitments, deadlines, or deliverables in flight</label><textarea id="kc-commitments" rows="3" placeholder="e.g. Q4 report due Feb 28 — draft 70% complete in SharePoint. Legislative review due Mar 15..." oninput="kcSync('commitments',this.value)"></textarea></div>
+    <div class="kc-q"><label>What should the successor do in their first 30 days?</label><textarea id="kc-first30" rows="3" placeholder="e.g. 1. Meet Jane Smith (PSC). 2. Read 2022 ministry strategy. 3. Attend monthly cross-ministry roundtable..." oninput="kcSync('first30',this.value)"></textarea></div>
+    <div class="kc-q"><label>What would you most want your successor to know that isn't written anywhere?</label><textarea id="kc-final" rows="3" placeholder="e.g. This role has more informal influence than the org chart suggests..." oninput="kcSync('final',this.value)"></textarea></div>
+  </div></div>
+
+  <div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap;align-items:center">
+    <button class="primary-btn" onclick="saveKC()">Save this role</button>
+    <button class="secondary-btn" onclick="exportCurrentKC()">Export current role</button>
+    <button class="secondary-btn" onclick="exportAllKC()">Export all roles</button>
+    <span id="kc-indicator" style="font-size:12px;color:var(--green)"></span>
+  </div>
+</div>
+
+<!-- TAB 4: FOLLOW-UP -->
+<div class="page" id="tab-followup">
+  <div class="card">
+    <div class="card-hdr"><div class="ci ci-teal">🔄</div><div><div class="card-ttl">Follow-up assessments</div><div class="card-dsc">Re-run your assessment at 3, 6, and 12 months to track progress</div></div></div>
+    <p style="font-size:13px;color:var(--slate);line-height:1.7;margin-bottom:14px">Each time you run an assessment and save a checkpoint, results are stored here. Compare scores over time to see whether readiness is improving.</p>
+    <button class="primary-btn" onclick="saveCheckpoint()">Save current assessment as checkpoint</button>
+  </div>
+  <div id="followup-content"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────────────────────
+let memberCount = 0;
+let members = [];
+let bench = 'none';
+
+// KC multi-role state
+let kcRoles = [];
+let kcActiveIdx = 0;
+
+const KC_FIELDS = ['role','person','ministry','internal','external','sensitive','proc','workaround','cyclical','files','systems','informal','decisions','politics','history','indigenous','community','protocols','commitments','first30','final'];
+const RL = {high:'Retiring 1–3 yrs',medium:'Retiring 3–5 yrs',low:'Retiring 5+ yrs'};
+const CL = {critical:'Critical role',medium:'Important role',low:'Routine role'};
+const KL = {low:'Tacit knowledge',medium:'Partially documented',high:'Well documented'};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// STORAGE
+// ─────────────────────────────────────────────────────────────────────────────
+function save(k,v){ try{ localStorage.setItem('spd_'+k, JSON.stringify(v)); }catch(e){} }
+function load(k,d){ try{ const v=localStorage.getItem('spd_'+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2400); }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TABS
+// ─────────────────────────────────────────────────────────────────────────────
+function switchTab(id){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['assess','match','knowledge','followup'][i]===id));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  if(id==='match') renderMatch();
+  if(id==='followup') renderFollowup();
+  if(id==='knowledge'){ populateSuccessorDropdown(); renderKCTabs(); }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ASSESS TAB
+// ─────────────────────────────────────────────────────────────────────────────
+function selBench(el, val){
+  document.querySelectorAll('.bench-opt').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel'); bench=val;
+}
+
+function addMember(name='',retire='medium',crit='critical',kt='medium'){
+  memberCount++; const id=memberCount; members.push(id);
+  const div=document.createElement('div'); div.className='tr-row'; div.id='m-'+id;
+  div.innerHTML=`
+    <input type="text" value="${name}" placeholder="Position title" id="mn-${id}">
+    <select id="mr-${id}">
+      <option value="high" ${retire==='high'?'selected':''}>High (1–3 yrs)</option>
+      <option value="medium" ${retire==='medium'?'selected':''}>Medium (3–5 yrs)</option>
+      <option value="low" ${retire==='low'?'selected':''}>Low (5+ yrs)</option>
+    </select>
+    <select id="mc-${id}">
+      <option value="critical" ${crit==='critical'?'selected':''}>Critical</option>
+      <option value="medium" ${crit==='medium'?'selected':''}>Important</option>
+      <option value="low" ${crit==='low'?'selected':''}>Routine</option>
+    </select>
+    <select id="mk-${id}">
+      <option value="low" ${kt==='low'?'selected':''}>Low (tacit)</option>
+      <option value="medium" ${kt==='medium'?'selected':''}>Moderate</option>
+      <option value="high" ${kt==='high'?'selected':''}>High (documented)</option>
+    </select>
+    <button class="del-btn" onclick="removeMember(${id})">✕</button>`;
+  document.getElementById('team-list').appendChild(div);
+}
+
+function removeMember(id){
+  document.getElementById('m-'+id)?.remove();
+  members=members.filter(m=>m!==id);
+}
+
+function getScore(r,c,k){
+  return ({high:3,medium:2,low:1}[r]||2) + ({critical:3,medium:2,low:1}[c]||2) + ({low:3,medium:2,high:1}[k]||2);
+}
+function riskLabel(s){ return s>=7?'High':s>=5?'Moderate':'Low'; }
+function riskClass(s){ return s>=7?'risk-h':s>=5?'risk-m':'risk-l'; }
+function badgeClass(s){ return s>=7?'bh':s>=5?'bm':'bl2'; }
+
+function getMemberData(){
+  return members.map(id=>({
+    id, name: document.getElementById('mn-'+id)?.value?.trim()||'Unnamed',
+    retire: document.getElementById('mr-'+id)?.value,
+    crit: document.getElementById('mc-'+id)?.value,
+    kt: document.getElementById('mk-'+id)?.value,
+    score: getScore(
+      document.getElementById('mr-'+id)?.value,
+      document.getElementById('mc-'+id)?.value,
+      document.getElementById('mk-'+id)?.value
+    )
+  }));
+}
+
+const ASSESS = {
+  high:{
+    summary:'Your team is facing high succession risk that needs immediate attention. Several roles combine imminent retirement timelines with high criticality and low knowledge transferability — a combination that creates real organizational vulnerability. Without action in the next six months, your branch risks disrupting service delivery and losing institutional memory that cannot be easily rebuilt.',
+    actions:[
+      'Identify and name a shadow for your highest-risk role within 30 days. Use the Match & Develop tab to formalize the pairing and build a development plan.',
+      'Schedule a knowledge capture session for each high-risk role this quarter. Use the Knowledge Capture tab to document systematically — then assign the document to the identified successor.',
+      'Submit a succession risk flag to your Deputy Minister or HR director. Frame it through the GEM rollout to request resources and cross-ministry successor identification.'
+    ],
+    edi:'In high-risk situations, there is pressure to appoint the most immediately available candidate — which tends to reproduce existing demographic patterns. Before naming successors, check whether your candidate pool reflects your ministry\'s EDI targets, and whether Indigenous staff have had equitable access to development opportunities.',
+    qw:'This week: book a 1-hour conversation with your highest-risk team member. Ask them to walk you through the three things only they know how to do. That conversation is the start of your knowledge transfer plan.'
+  },
+  moderate:{
+    summary:'Your team is at moderate succession risk — not in crisis, but not well-positioned either. You have a manageable window before the retirement wave peaks in 2030. The combination of moderate timelines and partially documented knowledge means you have time to build a structured approach rather than scramble reactively.',
+    actions:[
+      'Map your succession bench using the Match & Develop tab. For each important or critical role, identify one internal candidate who could grow into the position with 12–18 months of targeted development.',
+      'Work with HR to add succession readiness tracking to existing performance conversations. The GEM rollout is the right vehicle — flag to your HR contact that you want succession fields built into your ministry\'s configuration.',
+      'Start knowledge capture for your top two highest-risk roles using the Knowledge Capture tab. Assign each completed document to the identified successor.'
+    ],
+    edi:'Moderate-risk teams have the luxury of being intentional about EDI in succession. Use this window to audit whether development opportunities — stretch assignments, acting roles, training budget — are distributed equitably. Succession plans that look equitable on paper but rely on informal sponsorship often produce homogeneous leadership pipelines.',
+    qw:'This week: review your team\'s development plans. Identify one person who is one stretch assignment away from being a legitimate successor candidate — and schedule a conversation about their career goals.'
+  },
+  low:{
+    summary:'Your team is in relatively good shape from a succession standpoint. Retirement timelines are longer, roles are more routine or well-documented, and your bench has some depth. This is an opportunity to build proactively rather than reactively, and to model good practice for the broader ministry.',
+    actions:[
+      'Use the Match & Develop tab to formally document successor relationships even for lower-risk roles. Building development plans now prevents future scrambles.',
+      'Lock in your knowledge documentation using the Knowledge Capture tab. Even low-criticality roles carry tacit knowledge — a quarterly capture practice keeps institutional memory current.',
+      'Advocate internally for an enterprise succession framework. Your branch\'s relative stability gives you credibility to push for ministry-wide adoption.'
+    ],
+    edi:'Even in lower-risk contexts, examine whether your bench depth is distributed equitably. If identified successors are predominantly from one demographic group, your pipeline may be reproducing existing patterns unintentionally. Complement informal mentorship with structured, transparent development opportunities accessible to all staff.',
+    qw:'This week: send a short message to your highest-potential team member acknowledging their growth and asking about their three-year career aspiration. That conversation costs five minutes and builds the relational foundation that succession planning runs on.'
+  }
+};
+
+async function runAssess(){
+  const data = getMemberData();
+  if(data.length===0){ alert('Please add at least one team member.'); return; }
+  const btn = document.getElementById('gen-btn');
+  btn.disabled=true; btn.innerHTML='<div class="spinner"></div> Generating...';
+  await new Promise(r=>setTimeout(r,900));
+
+  const sorted = [...data].sort((a,b)=>b.score-a.score);
+  const avg = sorted.reduce((s,m)=>s+m.score,0)/sorted.length;
+  const risk = avg>=7?'high':avg>=5?'moderate':'low';
+  const riskLbl = avg>=7?'High':avg>=5?'Moderate':'Low';
+  const highCt = sorted.filter(m=>m.score>=7).length;
+  const ministry = document.getElementById('ministry').value||'Your ministry';
+  const a = ASSESS[risk];
+
+  save('last_assessment',{date:new Date().toISOString(),ministry,avg:+avg.toFixed(1),risk:riskLbl,highCt,roles:sorted});
+
+  document.getElementById('assess-results').innerHTML=`
+    <div class="results-hdr">
+      <div class="results-hdr-ttl">${ministry}</div>
+      <div class="results-hdr-meta">${sorted.length} roles assessed · ${new Date().toLocaleDateString('en-CA',{year:'numeric',month:'long',day:'numeric'})}</div>
+    </div>
+    <div class="score-grid">
+      <div class="sc"><div class="sc-num ${riskClass(avg*1.4)}">${riskLbl}</div><div class="sc-lbl">Overall risk</div></div>
+      <div class="sc"><div class="sc-num">${data.length}</div><div class="sc-lbl">Roles assessed</div></div>
+      <div class="sc"><div class="sc-num ${highCt>0?'risk-h':''}">${highCt}</div><div class="sc-lbl">High-risk roles</div></div>
+      <div class="sc"><div class="sc-num">${avg.toFixed(1)}</div><div class="sc-lbl">Avg score /9</div></div>
+    </div>
+    <div class="score-legend">
+      <div class="sl-item"><div class="sl-dot" style="background:var(--green)"></div><div><div class="sl-title" style="color:var(--green)">Low risk (3–4 / 9)</div><div class="sl-desc">Long retirement runway, routine or well-documented role. Monitor annually — no immediate action required.</div></div></div>
+      <div class="sl-item"><div class="sl-dot" style="background:var(--amber)"></div><div><div class="sl-title" style="color:var(--amber)">Moderate risk (5–6 / 9)</div><div class="sl-desc">Some combination of near-retirement, important role, or knowledge gaps. Act within 6–12 months.</div></div></div>
+      <div class="sl-item"><div class="sl-dot" style="background:var(--red)"></div><div><div class="sl-title" style="color:var(--red)">High risk (7–9 / 9)</div><div class="sl-desc">Imminent retirement, critical role, or undocumented knowledge — or all three. Act immediately.</div></div></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="sect-lbl" style="margin-bottom:10px">Priority order — highest to lowest risk</div>
+      ${sorted.map(m=>`
+        <div class="p-card">
+          <div class="p-top"><span class="pbadge ${badgeClass(m.score)}">${riskLabel(m.score)} risk</span><span class="p-name">${m.name}</span><span class="p-score">${m.score}/9</span></div>
+          <div class="p-tags"><span class="tag">${RL[m.retire]}</span><span class="tag">${CL[m.crit]}</span><span class="tag">${KL[m.kt]}</span></div>
+        </div>`).join('')}
+    </div>
+    <div class="ai-card">
+      <h3>Succession readiness assessment</h3>
+      <div class="ai-sect"><div class="ai-sect-ttl">Overall readiness</div><p>${a.summary}</p></div>
+      <div class="ai-sect"><div class="ai-sect-ttl">Top 3 priority actions — next 6 months</div>
+        <ul class="action-list">${a.actions.map((ac,i)=>`<li><div class="a-num">${i+1}</div><div>${ac}</div></li>`).join('')}</ul>
+      </div>
+      <div class="ai-sect"><div class="ai-sect-ttl">EDI &amp; Indigenous lens</div><div class="edi-box">${a.edi}</div></div>
+      <div class="ai-sect" style="margin-bottom:0"><div class="ai-sect-ttl">Quick win — this week</div><div class="qw-box">${a.qw}</div></div>
+    </div>
+    <div class="center" style="margin-bottom:20px">
+      <button class="secondary-btn" style="margin-right:10px" onclick="switchTab('match')">Go to Match &amp; Develop →</button>
+      <button class="secondary-btn" onclick="document.getElementById('assess-results').innerHTML='';window.scrollTo({top:0,behavior:'smooth'})">← New assessment</button>
+    </div>`;
+
+  document.getElementById('assess-results').scrollIntoView({behavior:'smooth',block:'start'});
+  btn.disabled=false; btn.innerHTML='Generate readiness assessment →';
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MATCH & DEVELOP TAB
+// ─────────────────────────────────────────────────────────────────────────────
+function renderMatch(){
+  const last = load('last_assessment',null);
+  const el = document.getElementById('match-content');
+  if(!last){ el.innerHTML=`<div class="empty-state"><div class="es-icon">🔍</div><p>Run an assessment first on the Assess tab.<br>High and moderate risk roles will appear here.</p></div>`; return; }
+  const roles = last.roles.filter(r=>r.score>=5);
+  if(roles.length===0){ el.innerHTML=`<div class="empty-state"><div class="es-icon">✅</div><p>No high or moderate risk roles. Your team is in good shape.</p></div>`; return; }
+  el.innerHTML = roles.map(role=>buildRoleCard(role)).join('');
+}
+
+function buildRoleCard(role){
+  const md = load('match_data',{});
+  const successors = md[role.name]||[];
+  return `<div class="match-role-card">
+    <div class="match-role-hdr">
+      <span class="pbadge ${badgeClass(role.score)}">${riskLabel(role.score)} risk</span>
+      <span style="font-size:14px;font-weight:600;color:var(--char)">${role.name}</span>
+      <span style="font-size:11px;color:var(--slt);margin-left:auto">${role.score}/9 · ${RL[role.retire]}</span>
+    </div>
+    <div class="match-role-body">
+      <div class="sect-lbl" style="margin-bottom:10px">Successor candidates</div>
+      ${successors.length===0?`<div style="font-size:13px;color:var(--slt);padding:10px 0;font-style:italic">No candidates yet — add one below</div>`:''}
+      ${successors.map((s,si)=>buildSuccessorRecord(role.name,s,si)).join('')}
+      <button class="add-btn" onclick="addSuccessor('${esc(role.name)}')">＋ Add successor candidate</button>
+    </div>
+  </div>`;
+}
+
+function buildSuccessorRecord(roleName,s,si){
+  const pct = {early:18,developing:52,ready:95}[s.readiness]||18;
+  const barColor = s.readiness==='ready'?'var(--green)':s.readiness==='developing'?'var(--gold)':'var(--red)';
+  const devActions = s.devActions||[];
+  const kcLinked = checkKCLink(roleName, s.name||'');
+  const kcStatus = kcLinked.complete?'done':kcLinked.assigned?'pending':'none';
+
+  return `<div class="successor-record">
+    <div class="sr-hdr" onclick="toggleSR(this)">
+      <div class="ci ${s.readiness==='ready'?'ci-green':s.readiness==='developing'?'ci-gold':'ci-red'}" style="width:28px;height:28px;font-size:12px">${s.readiness==='ready'?'✓':s.readiness==='developing'?'↗':'🌱'}</div>
+      <div>
+        <div class="sr-name">${s.name||'Unnamed candidate'}</div>
+        <div class="sr-meta">${s.currentRole||'Role not specified'} · ${s.readiness==='ready'?'Ready now':s.readiness==='developing'?'Developing (1–2 yrs)':'Early stage (2+ yrs)'}</div>
+      </div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+        <button class="del-btn" onclick="event.stopPropagation();removeSuccessor('${esc(roleName)}',${si})">✕</button>
+        <span style="font-size:11px;color:var(--slt);transition:transform .2s" class="sr-chevron">▼</span>
+      </div>
+    </div>
+    <div class="sr-body">
+      <div class="f2" style="margin-bottom:13px">
+        <div class="fg"><label>Candidate name</label><input type="text" value="${s.name||''}" placeholder="Full name" onchange="updateS('${esc(roleName)}',${si},'name',this.value)"></div>
+        <div class="fg"><label>Current role / title</label><input type="text" value="${s.currentRole||''}" placeholder="e.g. Policy Officer" onchange="updateS('${esc(roleName)}',${si},'currentRole',this.value)"></div>
+      </div>
+
+      <div style="margin-bottom:14px">
+        <div style="font-size:12px;font-weight:500;color:var(--slate);margin-bottom:8px;display:flex;justify-content:space-between"><span>Readiness level</span><span style="color:${barColor};font-weight:600">${s.readiness==='ready'?'Ready now':s.readiness==='developing'?'Developing':'Early stage'}</span></div>
+        <div style="display:flex;gap:7px;margin-bottom:8px">
+          ${['early','developing','ready'].map(r=>`<button onclick="updateS('${esc(roleName)}',${si},'readiness','${r}');renderMatch()" style="padding:5px 11px;border:1.5px solid ${s.readiness===r?'var(--tm)':'var(--border)'};border-radius:6px;background:${s.readiness===r?'var(--tlt)':'#fff'};font-size:11px;font-weight:${s.readiness===r?'600':'400'};color:${s.readiness===r?'var(--teal)':'var(--slate)'};cursor:pointer;font-family:'DM Sans',sans-serif">${r==='early'?'🌱 Early':r==='developing'?'📈 Developing':'✅ Ready now'}</button>`).join('')}
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
+      </div>
+
+      <div style="margin-bottom:16px">
+        <div class="dev-plan-hdr">📋 Development plan</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 120px 28px;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);margin-bottom:5px">
+          <span style="font-size:10px;font-weight:600;color:var(--slt);text-transform:uppercase;letter-spacing:.05em">Action / activity</span>
+          <span style="font-size:10px;font-weight:600;color:var(--slt);text-transform:uppercase;letter-spacing:.05em">Type</span>
+          <span style="font-size:10px;font-weight:600;color:var(--slt);text-transform:uppercase;letter-spacing:.05em">Target date</span>
+          <span></span>
+        </div>
+        ${devActions.length===0?`<div style="font-size:12px;color:var(--slt);padding:8px 0;font-style:italic">No development actions yet</div>`:''}
+        ${devActions.map((da,di)=>`<div class="dev-action">
+          <input type="text" value="${da.action||''}" placeholder="e.g. Shadow DM budget presentation" onchange="updateDA('${esc(roleName)}',${si},${di},'action',this.value)">
+          <select onchange="updateDA('${esc(roleName)}',${si},${di},'type',this.value)">
+            <option value="shadowing" ${da.type==='shadowing'?'selected':''}>Job shadowing</option>
+            <option value="acting" ${da.type==='acting'?'selected':''}>Acting assignment</option>
+            <option value="training" ${da.type==='training'?'selected':''}>Training / course</option>
+            <option value="mentorship" ${da.type==='mentorship'?'selected':''}>Mentorship session</option>
+            <option value="project" ${da.type==='project'?'selected':''}>Stretch project</option>
+            <option value="other" ${da.type==='other'?'selected':''}>Other</option>
+          </select>
+          <input type="date" value="${da.date||''}" onchange="updateDA('${esc(roleName)}',${si},${di},'date',this.value)">
+          <button class="del-btn" onclick="removeDA('${esc(roleName)}',${si},${di})">✕</button>
+        </div>`).join('')}
+        <button class="add-dev-btn" onclick="addDA('${esc(roleName)}',${si})">＋ Add development action</button>
+      </div>
+
+      <div class="mentorship-section">
+        <div class="dev-plan-hdr">🤝 Mentorship structure</div>
+        <div class="mentor-grid">
+          <div class="fg"><label>Assigned mentor name</label><input type="text" value="${s.mentorName||''}" placeholder="e.g. Jane Reimer" onchange="updateS('${esc(roleName)}',${si},'mentorName',this.value)"></div>
+          <div class="fg"><label>Mentor role / title</label><input type="text" value="${s.mentorRole||''}" placeholder="e.g. Senior Policy Analyst" onchange="updateS('${esc(roleName)}',${si},'mentorRole',this.value)"></div>
+          <div class="fg"><label>Mentorship start date</label><input type="date" value="${s.mentorStart||''}" onchange="updateS('${esc(roleName)}',${si},'mentorStart',this.value)"></div>
+          <div class="fg"><label>Review / end date</label><input type="date" value="${s.mentorEnd||''}" onchange="updateS('${esc(roleName)}',${si},'mentorEnd',this.value)"></div>
+        </div>
+        <label style="margin-bottom:7px">Meeting cadence</label>
+        <div class="meeting-chips">
+          ${['Weekly','Bi-weekly','Monthly','Ad hoc'].map(c=>`<div class="chip ${(s.mentorCadence||[]).includes(c)?'sel':''}" onclick="toggleCadence('${esc(roleName)}',${si},'${c}')">${c}</div>`).join('')}
+        </div>
+        <div class="fg" style="margin-top:12px"><label>Focus areas</label><textarea rows="2" placeholder="e.g. Stakeholder relationship building, budget management, Indigenous consultation protocols..." onchange="updateS('${esc(roleName)}',${si},'mentorFocus',this.value)">${s.mentorFocus||''}</textarea></div>
+        <div class="fg"><label>Check-in log / notes</label><textarea rows="2" placeholder="e.g. Month 1 check-in May 15 — progressing well on stakeholder mapping..." onchange="updateS('${esc(roleName)}',${si},'mentorNotes',this.value)">${s.mentorNotes||''}</textarea></div>
+      </div>
+
+      <div class="kc-link-section">
+        <div class="dev-plan-hdr">📄 Knowledge transfer document</div>
+        <div class="kc-link-card">
+          <div style="font-size:22px;flex-shrink:0">${kcStatus==='done'?'✅':kcStatus==='pending'?'📝':'📋'}</div>
+          <div class="kc-link-info">
+            <div class="kc-link-name">${kcStatus==='done'?`Document complete — ${roleName}`:kcStatus==='pending'?`In progress — ${roleName}`:'No knowledge capture document assigned'}</div>
+            <div class="kc-link-status ${kcStatus==='done'?'kcs-done':kcStatus==='pending'?'kcs-pending':'kcs-none'}">${kcStatus==='done'?'Successor should review this document before starting':'Go to Knowledge Capture tab to complete'}</div>
+          </div>
+          <button class="teal-btn" onclick="assignKC('${esc(roleName)}','${esc(s.name||'')}')">
+            ${kcStatus==='none'?'Assign document':'View / Edit'}
+          </button>
+        </div>
+      </div>
+
+      <div style="margin-top:14px">
+        <button class="primary-btn" onclick="saveMatchData();toast('Successor record saved ✓')">Save record</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleSR(hdr){
+  const body = hdr.nextElementSibling;
+  const chev = hdr.querySelector('.sr-chevron');
+  body.classList.toggle('open');
+  if(chev) chev.style.transform = body.classList.contains('open') ? 'rotate(180deg)' : '';
+}
+
+function esc(s){ return (s||'').replace(/'/g,"\\'"); }
+
+function addSuccessor(roleName){
+  const md = load('match_data',{});
+  if(!md[roleName]) md[roleName]=[];
+  md[roleName].push({name:'',currentRole:'',readiness:'early',devActions:[],mentorName:'',mentorRole:'',mentorStart:'',mentorEnd:'',mentorCadence:[],mentorFocus:'',mentorNotes:''});
+  save('match_data',md); renderMatch();
+}
+function removeSuccessor(roleName,si){
+  const md=load('match_data',{});
+  if(md[roleName]){ md[roleName].splice(si,1); save('match_data',md); renderMatch(); }
+}
+function updateS(roleName,si,field,val){
+  const md=load('match_data',{});
+  if(md[roleName]&&md[roleName][si]){ md[roleName][si][field]=val; save('match_data',md); }
+}
+function toggleCadence(roleName,si,val){
+  const md=load('match_data',{});
+  if(!md[roleName]||!md[roleName][si]) return;
+  const c = md[roleName][si].mentorCadence||[];
+  const idx = c.indexOf(val);
+  if(idx>-1) c.splice(idx,1); else c.push(val);
+  md[roleName][si].mentorCadence = c;
+  save('match_data',md); renderMatch();
+}
+function addDA(roleName,si){
+  const md=load('match_data',{});
+  if(!md[roleName]||!md[roleName][si]) return;
+  if(!md[roleName][si].devActions) md[roleName][si].devActions=[];
+  md[roleName][si].devActions.push({action:'',type:'shadowing',date:''});
+  save('match_data',md); renderMatch();
+}
+function removeDA(roleName,si,di){
+  const md=load('match_data',{});
+  if(md[roleName]&&md[roleName][si]&&md[roleName][si].devActions){
+    md[roleName][si].devActions.splice(di,1); save('match_data',md); renderMatch();
+  }
+}
+function updateDA(roleName,si,di,field,val){
+  const md=load('match_data',{});
+  if(md[roleName]&&md[roleName][si]&&md[roleName][si].devActions&&md[roleName][si].devActions[di]){
+    md[roleName][si].devActions[di][field]=val; save('match_data',md);
+  }
+}
+function saveMatchData(){ save('match_data',load('match_data',{})); }
+
+function checkKCLink(roleName,successorName){
+  const roles = load('kc_roles',[]);
+  const match = roles.find(r=>r.role===roleName&&r.successor===successorName);
+  if(!match) return {assigned:false,complete:false};
+  const hasContent = !!(match.internal||match.proc||match.files||match.decisions||match.indigenous||match.commitments);
+  return {assigned:true, complete:hasContent};
+}
+
+function assignKC(roleName,successorName){
+  // Find or create KC role for this role
+  const roles = load('kc_roles',[]);
+  let idx = roles.findIndex(r=>r.role===roleName);
+  if(idx===-1){ roles.push({role:roleName,successor:successorName}); idx=roles.length-1; }
+  else { roles[idx].successor=successorName; }
+  save('kc_roles',roles);
+  kcRoles=roles; kcActiveIdx=idx;
+  switchTab('knowledge');
+  toast('Switched to Knowledge Capture — role pre-filled ✓');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// KNOWLEDGE CAPTURE — MULTI-ROLE
+// ─────────────────────────────────────────────────────────────────────────────
+function initKC(){
+  const saved = load('kc_roles',null);
+  if(saved&&saved.length>0){ kcRoles=saved; }
+  else {
+    // migrate legacy single kc_data
+    const leg = load('kc_data',null);
+    kcRoles = [leg||{}];
+  }
+  kcActiveIdx = Math.min(kcActiveIdx, kcRoles.length-1);
+  renderKCTabs();
+  loadKCForm(kcActiveIdx);
+}
+
+function renderKCTabs(){
+  const container = document.getElementById('kc-role-tabs');
+  if(!container) return;
+  container.innerHTML = kcRoles.map((r,i)=>`
+    <div class="kc-role-tab ${i===kcActiveIdx?'active':''}" onclick="switchKCRole(${i})">
+      ${r.role||'Role '+(i+1)}
+      ${kcRoles.length>1?`<span class="kc-tab-del" onclick="event.stopPropagation();removeKCRole(${i})">✕</span>`:''}
+    </div>`).join('');
+}
+
+function switchKCRole(idx){
+  saveKCToState();
+  kcActiveIdx=idx;
+  renderKCTabs();
+  loadKCForm(idx);
+}
+
+function addKCRole(){
+  saveKCToState();
+  kcRoles.push({});
+  kcActiveIdx=kcRoles.length-1;
+  save('kc_roles',kcRoles);
+  renderKCTabs();
+  loadKCForm(kcActiveIdx);
+}
+
+function removeKCRole(idx){
+  if(kcRoles.length<=1){ toast('At least one role must exist'); return; }
+  kcRoles.splice(idx,1);
+  kcActiveIdx=Math.min(kcActiveIdx,kcRoles.length-1);
+  save('kc_roles',kcRoles);
+  renderKCTabs();
+  loadKCForm(kcActiveIdx);
+}
+
+function loadKCForm(idx){
+  const r = kcRoles[idx]||{};
+  KC_FIELDS.forEach(f=>{ const el=document.getElementById('kc-'+f); if(el) el.value=r[f]||''; });
+  populateSuccessorDropdown();
+  const sel=document.getElementById('kc-successor');
+  if(sel&&r.successor) sel.value=r.successor;
+}
+
+function saveKCToState(){
+  const r={};
+  KC_FIELDS.forEach(f=>{ const el=document.getElementById('kc-'+f); if(el) r[f]=el.value; });
+  const sel=document.getElementById('kc-successor');
+  if(sel) r.successor=sel.value;
+  kcRoles[kcActiveIdx]=r;
+}
+
+function kcSync(field,val){
+  if(!kcRoles[kcActiveIdx]) kcRoles[kcActiveIdx]={};
+  kcRoles[kcActiveIdx][field]=val;
+  if(field==='role') renderKCTabs();
+}
+
+function saveKC(){
+  saveKCToState();
+  save('kc_roles',kcRoles);
+  // keep legacy kc_data in sync for match tab link checking
+  if(kcRoles[kcActiveIdx]) save('kc_data',kcRoles[kcActiveIdx]);
+  renderKCTabs();
+  const ind=document.getElementById('kc-indicator');
+  if(ind){ ind.textContent='Saved ✓'; setTimeout(()=>ind.textContent='',2000); }
+  toast('Role saved ✓');
+}
+
+function buildKCDoc(data){
+  const g = f => (data[f]||'').trim()||'(not completed)';
+  const date = new Date().toLocaleDateString('en-CA',{year:'numeric',month:'long',day:'numeric'});
+  return `KNOWLEDGE TRANSFER DOCUMENT
+Saskatchewan Public Service — Succession Planning
+
+Role: ${g('role')}
+Role-holder: ${g('person')}
+Assigned successor: ${data.successor||'(not assigned)'}
+Ministry / Branch: ${g('ministry')}
+Date prepared: ${date}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. KEY STAKEHOLDER RELATIONSHIPS
+
+Internal contacts:
+${g('internal')}
+
+External stakeholders and community partners:
+${g('external')}
+
+Relationships requiring special care:
+${g('sensitive')}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+2. UNDOCUMENTED PROCESSES & WORKAROUNDS
+
+Processes not written down:
+${g('proc')}
+
+Workarounds:
+${g('workaround')}
+
+Seasonal / cyclical tasks:
+${g('cyclical')}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+3. WHERE THINGS LIVE
+
+Critical files and locations:
+${g('files')}
+
+Systems access required:
+${g('systems')}
+
+Informally stored materials:
+${g('informal')}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+4. DECISION-MAKING CONTEXT
+
+Regular decisions and what guides them:
+${g('decisions')}
+
+Political / organizational sensitivities:
+${g('politics')}
+
+Decisions that should not be reversed without context:
+${g('history')}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+5. INDIGENOUS & COMMUNITY CONSULTATION
+
+Active Indigenous consultation relationships:
+${g('indigenous')}
+
+Community consultation commitments in progress:
+${g('community')}
+
+Protocols and preferences:
+${g('protocols')}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+6. ONGOING COMMITMENTS & SUCCESSOR PRIORITIES
+
+Commitments and deadlines in flight:
+${g('commitments')}
+
+First 30 days — recommended priorities:
+${g('first30')}
+
+What I most want my successor to know:
+${g('final')}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Succession Readiness Diagnostic — JSGS 882 Applied Project, University of Regina, 2026`;
+}
+
+function downloadText(text, filename){
+  const blob=new Blob([text],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=filename;
+  a.click();
+}
+
+function exportCurrentKC(){
+  saveKC();
+  const data=kcRoles[kcActiveIdx]||{};
+  const name=(data.role||'Role').replace(/[^a-z0-9]/gi,'_');
+  downloadText(buildKCDoc(data), `Knowledge_Transfer_${name}.txt`);
+  toast('Exported ✓');
+}
+
+function exportAllKC(){
+  saveKC();
+  if(kcRoles.length===0){ toast('No roles to export'); return; }
+  const sep='\n\n'+'═'.repeat(60)+'\n\n';
+  const all=kcRoles.map(r=>buildKCDoc(r)).join(sep);
+  downloadText(all, `Knowledge_Transfer_All_Roles_${new Date().toLocaleDateString('en-CA').replace(/\//g,'-')}.txt`);
+  toast('All roles exported ✓');
+}
+
+function populateSuccessorDropdown(){
+  const sel=document.getElementById('kc-successor');
+  if(!sel) return;
+  const md=load('match_data',{});
+  const names=[];
+  Object.values(md).forEach(arr=>arr.forEach(s=>{ if(s.name&&!names.includes(s.name)) names.push(s.name); }));
+  const current=sel.value;
+  sel.innerHTML='<option value="">— Select successor —</option>'+names.map(n=>`<option value="${n}" ${n===current?'selected':''}>${n}</option>`).join('');
+}
+
+function toggleKCS(hdr){
+  const body=hdr.nextElementSibling;
+  const chev=hdr.querySelector('.chevron');
+  body.classList.toggle('open');
+  chev.classList.toggle('open');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FOLLOW-UP TAB
+// ─────────────────────────────────────────────────────────────────────────────
+function saveCheckpoint(){
+  const last=load('last_assessment',null);
+  if(!last){ toast('Run an assessment first on the Assess tab'); return; }
+  const cps=load('checkpoints',[]);
+  cps.push({...last,savedAt:new Date().toISOString()});
+  save('checkpoints',cps);
+  toast('Checkpoint saved ✓');
+  renderFollowup();
+}
+
+function renderFollowup(){
+  const cps=load('checkpoints',[]);
+  const el=document.getElementById('followup-content');
+  if(cps.length===0){
+    el.innerHTML=`<div class="empty-state"><div class="es-icon">📋</div><p>No checkpoints saved yet.<br>Run an assessment on the Assess tab, then save it as a checkpoint to track progress over time.</p></div>`;
+    return;
+  }
+  el.innerHTML=cps.slice().reverse().map((cp,i,arr)=>{
+    const prev=arr[i+1];
+    const avgT=prev?+(cp.avg-prev.avg).toFixed(1):null;
+    const hcT=prev?cp.highCt-prev.highCt:null;
+    const riskColor=cp.risk==='High'?'var(--red)':cp.risk==='Moderate'?'var(--amber)':'var(--green)';
+    const tEl=(v,inv=false)=>{
+      if(v===null) return '';
+      const good=inv?v<0:v>0;
+      return `<div class="trend-arrow ${good?'t-dn':'t-up'}">${good?'▼':'▲'} ${Math.abs(v)} from prev</div>`;
+    };
+    return `<div class="fu-entry">
+      <div class="fu-hdr">
+        <div>
+          <div style="font-size:14px;font-weight:600;color:var(--char)">${cp.ministry||'Ministry'}</div>
+          <div class="fe-date">Saved: ${new Date(cp.savedAt).toLocaleDateString('en-CA',{year:'numeric',month:'long',day:'numeric'})}</div>
+        </div>
+        <span class="pbadge" style="background:${cp.risk==='High'?'var(--rlt)':cp.risk==='Moderate'?'var(--alt)':'var(--glt2)'};color:${riskColor}">${cp.risk} risk</span>
+      </div>
+      <div class="trend-grid">
+        <div class="trend-cell"><div class="trend-num" style="color:${riskColor}">${cp.avg}</div><div class="trend-lbl">Avg score /9</div>${tEl(avgT,true)}</div>
+        <div class="trend-cell"><div class="trend-num" style="color:${cp.highCt>0?'var(--red)':'var(--green)'}">${cp.highCt}</div><div class="trend-lbl">High-risk roles</div>${tEl(hcT,true)}</div>
+        <div class="trend-cell"><div class="trend-num">${cp.roles?.length||0}</div><div class="trend-lbl">Roles assessed</div></div>
+      </div>
+      ${cp.roles?`<div style="margin-top:10px;font-size:11px;color:var(--slt)">${cp.roles.map(r=>`<span style="margin-right:10px">${r.name} <strong>${r.score}/9</strong></span>`).join('')}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────────────────────
+addMember('Senior Policy Analyst','high','critical','low');
+addMember('IT Systems Lead','medium','critical','medium');
+addMember('HR Coordinator','low','medium','high');
+addMember('Director of Operations','high','critical','low');
+initKC();
+</script>
+</body>
+</html>
